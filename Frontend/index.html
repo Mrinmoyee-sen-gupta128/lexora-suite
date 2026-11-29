@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lexora Suite</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">&lt;/&gt;</span>
+      <div>
+        <h1>Lexora Suite</h1>
+        <p>A Web-Based Compiler Front-End Toolkit</p>
+      </div>
+    </div>
+    <nav>
+      <button class="tab active" data-tab="comment">Comment Remover</button>
+      <button class="tab" data-tab="lexer">Lexer</button>
+      <button class="tab" data-tab="symbols">Symbol Table</button>
+      <button class="tab" data-tab="recursion">Left Recursion</button>
+      <button class="tab" data-tab="factoring">Left Factoring</button>
+      <button class="tab" data-tab="ff">FIRST/FOLLOW</button>
+      <button class="tab" data-tab="ll1">LL(1) Table</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ Comment Remover ============ -->
+    <section class="panel active" id="comment">
+      <div class="toolbar">
+        <h2>Comment Remover</h2>
+        <div>
+          <label class="btn secondary">
+            Upload .c/.cpp
+            <input type="file" id="fileInput" accept=".c,.cpp,.h,.hpp,.txt" hidden>
+          </label>
+          <button class="btn secondary" id="sampleBtn">Load Sample</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="box">
+          <h3>Input (C/C++ code)</h3>
+          <textarea id="commentInput" spellcheck="false" placeholder="Paste your C/C++ code here..."></textarea>
+        </div>
+        <div class="box">
+          <h3>Output (without comments)</h3>
+          <textarea id="commentOutput" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="runBtn">Remove Comments</button>
+        <button class="btn secondary" id="copyBtn">Copy Output</button>
+        <button class="btn secondary" id="toLexerBtn">Send to Lexer &rarr;</button>
+        <button class="btn secondary" id="clearBtn">Clear</button>
+        <span id="status" class="status"></span>
+      </div>
+    </section>
+
+    <!-- ============ Lexer ============ -->
+    <section class="panel" id="lexer">
+      <div class="toolbar">
+        <h2>Lexical Analyzer</h2>
+        <div>
+          <label class="btn secondary">
+            Upload .c/.cpp
+            <input type="file" id="lexFileInput" accept=".c,.cpp,.h,.hpp,.txt" hidden>
+          </label>
+          <button class="btn secondary" id="lexSampleBtn">Load Sample</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Input (C/C++ code)</h3>
+        <textarea id="lexInput" class="short" spellcheck="false" placeholder="Paste your C/C++ code here..."></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="lexRunBtn">Tokenize</button>
+        <label class="check"><input type="checkbox" id="lexStrip" checked> Remove comments first</label>
+        <button class="btn secondary" id="lexClearBtn">Clear</button>
+        <span id="lexStatus" class="status"></span>
+      </div>
+
+      <div id="lexSummary" class="chips"></div>
+      <div id="lexErrors"></div>
+
+      <div class="box table-wrap">
+        <table id="tokenTable">
+          <thead><tr><th>#</th><th>Line</th><th>Lexeme</th><th>Token Type</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ Symbol Table ============ -->
+    <section class="panel" id="symbols">
+      <div class="toolbar">
+        <h2>Symbol Table</h2>
+      </div>
+      <p class="note">Lexer tab e code diye <b>Tokenize</b> chalale ekhane symbol table dekhabe.</p>
+      <div class="box table-wrap">
+        <table id="symbolTable">
+          <thead><tr><th>#</th><th>Name</th><th>Type</th><th>Kind</th><th>Line</th><th>Scope</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ Left Recursion ============ -->
+    <section class="panel" id="recursion">
+      <div class="toolbar">
+        <h2>Left Recursion Removal</h2>
+        <div><button class="btn secondary" id="lrSampleBtn">Load Sample</button></div>
+      </div>
+      <p class="note">Format: <code>E -&gt; E + T | T</code> &nbsp;(ε = <code>ε</code> ba <code>eps</code>, multi-letter word = ekta terminal, jemon <code>id</code>)</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>Input Grammar</h3>
+          <textarea id="lrInput" class="short" spellcheck="false" placeholder="E -> E + T | T&#10;T -> T * F | F&#10;F -> ( E ) | id"></textarea>
+        </div>
+        <div class="box">
+          <h3>Output Grammar</h3>
+          <textarea id="lrOutput" class="short" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="lrRunBtn">Remove Left Recursion</button>
+        <button class="btn secondary" id="lrCopyBtn">Copy Output</button>
+        <button class="btn secondary" id="lrNextBtn">Send to Left Factoring &rarr;</button>
+        <button class="btn secondary" id="lrClearBtn">Clear</button>
+        <span id="lrStatus" class="status"></span>
+      </div>
+
+      <div class="box steps-box">
+        <h3>Steps</h3>
+        <ol id="lrSteps"></ol>
+      </div>
+    </section>
+
+    <!-- ============ Left Factoring ============ -->
+    <section class="panel" id="factoring">
+      <div class="toolbar">
+        <h2>Left Factoring</h2>
+        <div><button class="btn secondary" id="lfSampleBtn">Load Sample</button></div>
+      </div>
+      <p class="note">Format: <code>A -&gt; a b | a c | d</code> &nbsp;(single letter gulo space diye alada koro)</p>
+
+      <div class="grid">
+        <div class="box">
+          <h3>Input Grammar</h3>
+          <textarea id="lfInput" class="short" spellcheck="false" placeholder="A -> a b | a c | d"></textarea>
+        </div>
+        <div class="box">
+          <h3>Output Grammar</h3>
+          <textarea id="lfOutput" class="short" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="lfRunBtn">Apply Left Factoring</button>
+        <button class="btn secondary" id="lfCopyBtn">Copy Output</button>
+        <button class="btn secondary" id="lfNextBtn">Send to FIRST/FOLLOW &rarr;</button>
+        <button class="btn secondary" id="lfClearBtn">Clear</button>
+        <span id="lfStatus" class="status"></span>
+      </div>
+
+      <div class="box steps-box">
+        <h3>Steps</h3>
+        <ol id="lfSteps"></ol>
+      </div>
+    </section>
+
+    <!-- ============ FIRST / FOLLOW ============ -->
+    <section class="panel" id="ff">
+      <div class="toolbar">
+        <h2>FIRST &amp; FOLLOW</h2>
+        <div><button class="btn secondary" id="ffSampleBtn">Load Sample</button></div>
+      </div>
+      <p class="note">Prothom nonterminal e start symbol dhora hobe. Format ager moto: <code>E' -&gt; + T E' | ε</code></p>
+
+      <div class="box">
+        <h3>Input Grammar</h3>
+        <textarea id="ffInput" class="short" spellcheck="false" placeholder="E -> T E'&#10;E' -> + T E' | ε&#10;T -> F T'&#10;T' -> * F T' | ε&#10;F -> ( E ) | id"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="ffRunBtn">Compute FIRST &amp; FOLLOW</button>
+        <button class="btn secondary" id="ffNextBtn">Send to LL(1) Table &rarr;</button>
+        <button class="btn secondary" id="ffClearBtn">Clear</button>
+        <span id="ffStatus" class="status"></span>
+      </div>
+
+      <div class="box table-wrap">
+        <table id="ffTable">
+          <thead><tr><th>Nonterminal</th><th>Nullable</th><th>FIRST</th><th>FOLLOW</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="box steps-box">
+        <h3>Steps</h3>
+        <ol id="ffSteps"></ol>
+      </div>
+    </section>
+
+    <!-- ============ LL(1) Table + String Parser ============ -->
+    <section class="panel" id="ll1">
+      <div class="toolbar">
+        <h2>LL(1) Parsing Table</h2>
+        <div><button class="btn secondary" id="llSampleBtn">Load Sample</button></div>
+      </div>
+
+      <div class="box">
+        <h3>Input Grammar</h3>
+        <textarea id="llInput" class="short" spellcheck="false" placeholder="E -> T E'&#10;E' -> + T E' | ε&#10;T -> F T'&#10;T' -> * F T' | ε&#10;F -> ( E ) | id"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="llRunBtn">Build LL(1) Table</button>
+        <button class="btn secondary" id="llClearBtn">Clear</button>
+        <span id="llStatus" class="status"></span>
+      </div>
+
+      <div id="llVerdict"></div>
+
+      <div class="box table-wrap">
+        <table id="llTable" class="matrix"></table>
+      </div>
+
+      <h2 class="sub-title">String Parser <span class="muted">(bonus)</span></h2>
+      <p class="note">Token gulo space diye alada likho, jemon <code>id + id * id</code>. Upore table build kore nao (ba shorashori Parse chaapo).</p>
+
+      <div class="actions">
+        <input type="text" id="parseInput" class="text-input" spellcheck="false" placeholder="id + id * id">
+        <button class="btn primary" id="parseRunBtn">Parse</button>
+        <span id="parseStatus" class="status"></span>
+      </div>
+
+      <div id="parseVerdict"></div>
+
+      <div class="box table-wrap">
+        <table id="parseTable">
+          <thead><tr><th>Step</th><th>Stack (top left)</th><th>Input</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
